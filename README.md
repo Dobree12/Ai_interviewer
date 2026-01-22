@@ -10,6 +10,7 @@ An interactive AI-powered interview system that conducts short interviews on use
 - AI summary of your responses
 - Persistent storage in JSON and text formats
 - Local Llama 2 via Ollama (no API keys)
+- Optional React UI + FastAPI backend
 
 ## Requirements
 
@@ -37,6 +38,22 @@ Run the application:
 ```bash
 python main.py
 ```
+
+### React UI + FastAPI
+
+Run the API backend:
+```bash
+python -m uvicorn backend.app:app --reload
+```
+
+Run the React frontend:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
 
 ### Main Menu Options
 
