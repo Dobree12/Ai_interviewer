@@ -115,5 +115,16 @@ class InterviewStorage:
             f.write("SUMMARY\n")
             f.write("=" * 80 + "\n\n")
             f.write(interview_data.get('summary', 'No summary available.') + "\n")
+
+            # Write summary analysis (if present)
+            analysis = interview_data.get("summary_analysis")
+            if analysis:
+                f.write("\n" + "=" * 80 + "\n")
+                f.write("SUMMARY ANALYSIS\n")
+                f.write("=" * 80 + "\n\n")
+                f.write(f"Sentiment: {analysis.get('sentiment_label', 'neutral')} ({analysis.get('sentiment_score', 0.0):.2f})\n")
+                keywords = analysis.get("keywords", [])
+                if keywords:
+                    f.write(f"Keywords: {', '.join(keywords)}\n")
         
         return str(filepath)
