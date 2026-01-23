@@ -3,6 +3,7 @@ FastAPI backend for the Interviewer UI.
 """
 
 from datetime import datetime
+import os
 from typing import Dict, List, Optional
 from uuid import uuid4
 
@@ -11,11 +12,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 try:
-    from backend.analysis import analyze_summary
+    from backend.analysis import analyze_summary, analyze_all_summaries
+    from backend.analysis import analyze_interviews_by_topic
     from backend.llm import get_llm_provider
     from backend.storage import InterviewStorage
 except ImportError:
-    from analysis import analyze_summary
+    from analysis import analyze_summary, analyze_all_summaries
+    from analysis import analyze_interviews_by_topic
     from llm import get_llm_provider
     from storage import InterviewStorage
 
@@ -35,9 +38,21 @@ TOPICS = [
     "Leadership and team culture",
     "Career growth and learning",
 ]
+_EXCLUDED_TOPICS = {
+    "ai tools and agents",
+    "productivity tools",
+}
+
+
+def _normalize_topic(text: str) -> str:
+    cleaned = text.replace("\u00A0", " ")
+    cleaned = " ".join(cleaned.split()).strip().lower()
+    return cleaned
 
 _llm_provider = get_llm_provider("ollama")
-_storage = InterviewStorage()
+_storage = InterviewStorage(
+    storage_dir=os.path.join(os.path.dirname(__file__), "interviews")
+)
 _sessions: Dict[str, Dict] = {}
 
 
@@ -84,7 +99,10 @@ def health_check() -> Dict[str, str]:
 
 @app.get("/api/topics")
 def get_topics() -> Dict[str, List[str]]:
-    return {"topics": TOPICS}
+    filtered = [
+        topic for topic in TOPICS if _normalize_topic(topic) not in _EXCLUDED_TOPICS
+    ]
+    return {"topics": filtered}
 
 
 @app.post("/api/interviews", response_model=CreateInterviewResponse)
@@ -194,3 +212,33 @@ def get_interview(interview_id: str) -> InterviewStatusResponse:
         summary=session.get("summary"),
         summary_analysis=session.get("summary_analysis"),
     )
+
+
+@app.get("/api/analysis/all")
+def analyze_all() -> Dict[str, object]:
+    interviews = _storage.list_interviews()
+    answer_texts: List[str] = []
+    for item in interviews:
+        data = _storage.load_interview(item["filepath"])
+        qa_pairs = data.get("qa_pairs", [])
+        answers = [qa.get("answer", "") for qa in qa_pairs if qa.get("answer")]
+        if answers:
+            answer_texts.append("\n".join(answers))
+
+    return analyze_all_summaries(answer_texts)
+
+
+@app.get("/api/analysis/topics")
+def analyze_topics() -> Dict[str, Dict[str, object]]:
+    interviews = _storage.list_interviews()
+    records: List[Dict[str, object]] = []
+    for item in interviews:
+        data = _storage.load_interview(item["filepath"])
+        records.append(data)
+
+    results = analyze_interviews_by_topic(records)
+    return {
+        topic: data
+        for topic, data in results.items()
+        if _normalize_topic(topic) not in _EXCLUDED_TOPICS
+    }

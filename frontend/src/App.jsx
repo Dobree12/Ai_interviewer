@@ -26,6 +26,13 @@ export default function App() {
   const [error, setError] = useState("");
   const [slideIndex, setSlideIndex] = useState(0);
   const [activePanel, setActivePanel] = useState("chat");
+  const [overallAnalysis, setOverallAnalysis] = useState(null);
+  const [analysisError, setAnalysisError] = useState("");
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+  const [topicInsights, setTopicInsights] = useState(null);
+  const [topicError, setTopicError] = useState("");
+  const [topicLoading, setTopicLoading] = useState(false);
+  const [activeTopic, setActiveTopic] = useState("");
 
   useEffect(() => {
     fetch(`${API_BASE}/topics`)
@@ -52,10 +59,56 @@ export default function App() {
     }
   }, [qaPairs.length, slideIndex]);
 
+  useEffect(() => {
+    if (activePanel !== "insights" || overallAnalysis || analysisLoading) {
+      return;
+    }
+    setAnalysisLoading(true);
+    setAnalysisError("");
+    fetch(`${API_BASE}/analysis/all`)
+      .then((res) => res.json())
+      .then((data) => {
+        setOverallAnalysis(data);
+        setAnalysisLoading(false);
+      })
+      .catch(() => {
+        setAnalysisError("Failed to load analysis.");
+        setAnalysisLoading(false);
+      });
+  }, [activePanel, overallAnalysis, analysisLoading]);
+
+  useEffect(() => {
+    if (activePanel !== "insights" || topicInsights || topicLoading) {
+      return;
+    }
+    setTopicLoading(true);
+    setTopicError("");
+    fetch(`${API_BASE}/analysis/topics`)
+      .then((res) => res.json())
+      .then((data) => {
+        setTopicInsights(data);
+        setTopicLoading(false);
+      })
+      .catch(() => {
+        setTopicError("Failed to load topic insights.");
+        setTopicLoading(false);
+      });
+  }, [activePanel, topicInsights, topicLoading]);
+
+  useEffect(() => {
+    if (!topicInsights) return;
+    if (!activeTopic || !topicInsights[activeTopic]) {
+      const topics = Object.keys(topicInsights);
+      setActiveTopic(topics[0] || "");
+    }
+  }, [topicInsights, activeTopic]);
+
   const progress = useMemo(() => {
     if (!totalQuestions) return 0;
-    return Math.min(100, Math.round(((questionNum - 1) / totalQuestions) * 100));
-  }, [questionNum, totalQuestions]);
+    if (status === "complete") return 100;
+    const answered = qaPairs.length;
+    return Math.min(100, Math.round((answered / totalQuestions) * 100));
+  }, [qaPairs.length, totalQuestions, status]);
 
   const startInterview = async () => {
     setStatus("loading");
@@ -88,8 +141,8 @@ export default function App() {
     }
   };
 
-  const submitAnswer = async (event) => {
-    event.preventDefault();
+  const submitAnswer = async (e) => {
+    e.preventDefault();
     if (!answer.trim() || !interviewId) return;
 
     const previousQuestion = question;
@@ -172,33 +225,39 @@ export default function App() {
           <span className="brand-subtitle">Local Llama 2</span>
         </div>
         <div className="controls">
-          <select
-            value={topic}
-            onChange={(event) => setTopic(event.target.value)}
-            disabled={status === "loading"}
-          >
-            {topics.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          <div className="stepper">
-            <button
-              type="button"
-              onClick={() => setNumQuestions((value) => Math.max(3, value - 1))}
+          <div className="control-block">
+            <span className="control-label">Choose topic</span>
+            <select
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
               disabled={status === "loading"}
             >
-              -
-            </button>
-            <span>{numQuestions}</span>
-            <button
-              type="button"
-              onClick={() => setNumQuestions((value) => Math.min(5, value + 1))}
-              disabled={status === "loading"}
-            >
-              +
-            </button>
+              {topics.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="control-block">
+            <span className="control-label">Questions</span>
+            <div className="stepper">
+              <button
+                type="button"
+                onClick={() => setNumQuestions((v) => Math.max(3, v - 1))}
+                disabled={status === "loading"}
+              >
+                -
+              </button>
+              <span>{numQuestions}</span>
+              <button
+                type="button"
+                onClick={() => setNumQuestions((v) => Math.min(5, v + 1))}
+                disabled={status === "loading"}
+              >
+                +
+              </button>
+            </div>
           </div>
           <button
             className="primary"
@@ -207,15 +266,15 @@ export default function App() {
           >
             Start interview
           </button>
-          {status === "complete" ? (
+          {status === "complete" && (
             <button className="ghost" onClick={resetInterview}>
               New interview
             </button>
-          ) : null}
+          )}
         </div>
         <div className="status">
           <span>{statusCopy[status]}</span>
-          {error ? <span className="status-error">{error}</span> : null}
+          {error && <span className="status-error">{error}</span>}
         </div>
       </header>
 
@@ -242,51 +301,65 @@ export default function App() {
           >
             Summary
           </button>
+          <button
+            type="button"
+            className={`menu-btn ${activePanel === "insights" ? "active" : ""}`}
+            onClick={() => setActivePanel("insights")}
+          >
+            Insights
+          </button>
         </aside>
 
         <section className="panel-view">
-          {activePanel === "chat" ? (
+          {activePanel === "chat" && (
             <div className="chat">
-          <div className="progress">
-            <div className="progress-bar">
-              <span style={{ width: `${progress}%` }} />
-            </div>
-            <span>
-              Question {questionNum} of {totalQuestions}
-            </span>
-          </div>
-          <div className="messages">
-            {chatMessages.length === 0 ? (
-              <div className="empty">
-                Start an interview to see the first question.
-              </div>
-            ) : (
-              chatMessages.map((item, index) => (
-                <div key={`${item.role}-${index}`} className={`bubble ${item.role}`}>
-                  {item.content}
+              <div className="progress">
+                <div className="progress-bar">
+                  <span style={{ width: `${progress}%` }} />
                 </div>
-              ))
-            )}
-          </div>
-          <form onSubmit={submitAnswer} className="composer">
-            <textarea
-              placeholder="Type your answer..."
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              disabled={status !== "inProgress"}
-            />
-            <button
-              className="primary"
-              type="submit"
-              disabled={status !== "inProgress" || !answer.trim()}
-            >
-              Send
-            </button>
-          </form>
+                <span>
+                  Question {questionNum} of {totalQuestions}
+                </span>
+              </div>
+              <div className="messages">
+                {chatMessages.length === 0 ? (
+                  <div className="empty">
+                    Start an interview to see the first question.
+                  </div>
+                ) : (
+                  chatMessages.map((item, i) => (
+                    <div key={`${item.role}-${i}`} className={`bubble ${item.role}`}>
+                      {item.content}
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="composer">
+                <textarea
+                  placeholder="Type your answer..."
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  disabled={status !== "inProgress"}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      submitAnswer(e);
+                    }
+                  }}
+                />
+                <button
+                  className="primary"
+                  type="button"
+                  onClick={submitAnswer}
+                  disabled={status !== "inProgress" || !answer.trim()}
+                >
+                  Send
+                </button>
+              </div>
             </div>
-          ) : null}
+          )}
 
-          {activePanel === "transcript" ? (
+          {activePanel === "transcript" && (
             <div className="panel transcript-panel">
               <div className="panel-head">
                 <h2>Transcript</h2>
@@ -294,7 +367,7 @@ export default function App() {
                   <button
                     type="button"
                     className="ghost"
-                    onClick={() => setSlideIndex((prev) => Math.max(0, prev - 1))}
+                    onClick={() => setSlideIndex((p) => Math.max(0, p - 1))}
                     disabled={qaPairs.length === 0 || slideIndex === 0}
                   >
                     Prev
@@ -305,14 +378,8 @@ export default function App() {
                   <button
                     type="button"
                     className="ghost"
-                    onClick={() =>
-                      setSlideIndex((prev) =>
-                        Math.min(qaPairs.length - 1, prev + 1)
-                      )
-                    }
-                    disabled={
-                      qaPairs.length === 0 || slideIndex >= qaPairs.length - 1
-                    }
+                    onClick={() => setSlideIndex((p) => Math.min(qaPairs.length - 1, p + 1))}
+                    disabled={qaPairs.length === 0 || slideIndex >= qaPairs.length - 1}
                   >
                     Next
                   </button>
@@ -323,35 +390,35 @@ export default function App() {
               ) : (
                 <div className="carousel">
                   {(() => {
-                    const safeIndex = Math.min(slideIndex, qaPairs.length - 1);
-                    const current = qaPairs[safeIndex];
+                    const idx = Math.min(slideIndex, qaPairs.length - 1);
+                    const curr = qaPairs[idx];
                     return (
                       <div className="qa">
-                        <span className="tag">Q{safeIndex + 1}</span>
-                        <h4>{current.question}</h4>
-                        <p>{current.answer}</p>
+                        <span className="tag">Q{idx + 1}</span>
+                        <h4>{curr.question}</h4>
+                        <p>{curr.answer}</p>
                       </div>
                     );
                   })()}
                 </div>
               )}
             </div>
-          ) : null}
+          )}
 
-          {activePanel === "summary" ? (
+          {activePanel === "summary" && (
             <div className="panel summary-panel">
               <h2>Summary</h2>
               {summary ? (
                 <>
                   <p className="summary-text">{summary}</p>
-                  {summaryAnalysis ? (
+                  {summaryAnalysis && (
                     <div className="summary-meta">
                       <span>
                         Sentiment: {summaryAnalysis.sentiment_label} (
                         {summaryAnalysis.sentiment_score?.toFixed(2)})
                       </span>
                     </div>
-                  ) : null}
+                  )}
                 </>
               ) : (
                 <p className="muted">
@@ -359,9 +426,325 @@ export default function App() {
                 </p>
               )}
             </div>
-          ) : null}
+          )}
+
+          {activePanel === "insights" && (
+            <div className="panel insights-panel">
+              <div className="panel-head">
+                <h2>Analyze all summaries</h2>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => {
+                    setOverallAnalysis(null);
+                    setAnalysisError("");
+                    setTopicInsights(null);
+                    setTopicError("");
+                    setActiveTopic("");
+                  }}
+                  disabled={analysisLoading || topicLoading}
+                >
+                  Refresh
+                </button>
+              </div>
+              {analysisLoading ? (
+                <p className="muted">Loading insights...</p>
+              ) : analysisError ? (
+                <p className="status-error">{analysisError}</p>
+              ) : overallAnalysis ? (
+                <div className="insights">
+                  <div className="chart">
+                    {(() => {
+                      const dist = overallAnalysis.sentiment_distribution || {};
+                      const pos = Number(dist.positive ?? 0);
+                      const neu = Number(dist.neutral ?? 0);
+                      const neg = Number(dist.negative ?? 0);
+                      
+                      const tot = pos + neu + neg;
+                      const normPos = tot > 0 ? Math.round((pos / tot) * 100) : 0;
+                      const normNeu = tot > 0 ? Math.round((neu / tot) * 100) : 0;
+                      const normNeg = tot > 0 ? (100 - normPos - normNeu) : 0;
+                      
+                      const posEnd = normPos;
+                      const neuEnd = normPos + normNeu;
+                      
+                      const conicStyle = {
+                        background: normPos + normNeu + normNeg > 0 
+                          ? `conic-gradient(
+                              var(--accent) 0% ${posEnd}%,
+                              #facc15 ${posEnd}% ${neuEnd}%,
+                              #f97316 ${neuEnd}% 100%
+                            )`
+                          : '#e5e7eb',
+                      };
+                      
+                      return (
+                        <div className="donut-wrap">
+                          <div className="donut" style={conicStyle}>
+                            <div className="donut-center">
+                              <div className="donut-total">{tot > 0 ? tot : 0}</div>
+                              <div className="donut-label">Total</div>
+                            </div>
+                          </div>
+                          <div className="donut-legend">
+                            <div className="legend-row">
+                              <span className="legend-dot positive" />
+                              <span>Optimistic</span>
+                              <span className="legend-value">{normPos}%</span>
+                            </div>
+                            <div className="legend-row">
+                              <span className="legend-dot neutral" />
+                              <span>Neutral</span>
+                              <span className="legend-value">{normNeu}%</span>
+                            </div>
+                            <div className="legend-row">
+                              <span className="legend-dot negative" />
+                              <span>Pessimistic</span>
+                              <span className="legend-value">{normNeg}%</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                  <div className="insight-meta">
+                    <span>Interviews analyzed: {overallAnalysis.count ?? 0}</span>
+                    <span>
+                      Keywords: {overallAnalysis.keywords?.join(", ") || "N/A"}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="muted">No interviews analyzed yet.</p>
+              )}
+
+              <div className="topics-block">
+                <h3>Topic radar</h3>
+                {topicLoading ? (
+                  <p className="muted">Loading topics...</p>
+                ) : topicError ? (
+                  <p className="status-error">{topicError}</p>
+                ) : topicInsights ? (
+                  <div className="topic-single">
+                    <div className="topic-tabs">
+                      {Object.keys(topicInsights).map((tn) => (
+                        <button
+                          key={tn}
+                          type="button"
+                          className={`tab-btn ${activeTopic === tn ? "active" : ""}`}
+                          onClick={() => setActiveTopic(tn)}
+                        >
+                          {tn}
+                        </button>
+                      ))}
+                    </div>
+                    {activeTopic ? (
+                      (() => {
+                        const vals = topicInsights[activeTopic]?.feelings_percent || {};
+                        const pts = buildRadarPoints(vals, 200, 70, 60);
+                        return (
+                          <div className="topic-card">
+                            <h4>{activeTopic}</h4>
+                            <svg viewBox="0 0 200 200" className="radar">
+                              <circle cx="100" cy="100" r="70" className="radar-grid-circle" opacity="0.3" />
+                              <circle cx="100" cy="100" r="52.5" className="radar-grid-circle" opacity="0.2" />
+                              <circle cx="100" cy="100" r="35" className="radar-grid-circle" opacity="0.15" />
+                              <circle cx="100" cy="100" r="17.5" className="radar-grid-circle" opacity="0.1" />
+                              
+                              {pts.axes.map((axis, i) => (
+                                <line
+                                  key={`${activeTopic}-axis-${i}`}
+                                  x1="100"
+                                  y1="100"
+                                  x2={axis.x}
+                                  y2={axis.y}
+                                  className="radar-axis"
+                                  strokeWidth="0.5"
+                                  opacity="0.3"
+                                />
+                              ))}
+                              
+                              <polygon
+                                points={pts.data}
+                                className="radar-shape"
+                                strokeWidth="2"
+                              />
+                              
+                              {pts.dataPoints.map((pt, i) => (
+                                <circle
+                                  key={`${activeTopic}-point-${i}`}
+                                  cx={pt.x}
+                                  cy={pt.y}
+                                  r="3"
+                                  className="radar-point"
+                                />
+                              ))}
+                              
+                              {pts.labels.map((lbl, i) => {
+                                const spot = pts.labelPoints[i];
+                                return (
+                                  <text
+                                    key={`${activeTopic}-label-${lbl}`}
+                                    x={spot.x}
+                                    y={spot.y}
+                                    textAnchor={spot.anchor}
+                                    dominantBaseline={spot.baseline}
+                                    className="radar-label"
+                                    fontSize="10"
+                                    fontWeight="500"
+                                  >
+                                    {lbl}
+                                  </text>
+                                );
+                              })}
+                            </svg>
+                            <div className="radar-legend">
+                              {pts.labels.map((lbl) => {
+                                const val = vals[lbl] ?? 0;
+                                return (
+                                  <span key={`${activeTopic}-${lbl}`}>
+                                    {lbl}: {Number(val).toFixed(1)}%
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <p className="muted">Select a topic to view the radar.</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="muted">No topic data available yet.</p>
+                )}
+              </div>
+            </div>
+          )}
         </section>
       </main>
+
+      <style jsx>{`
+        .donut {
+          position: relative;
+          width: 160px;
+          height: 160px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .donut-center {
+          position: absolute;
+          width: 100px;
+          height: 100px;
+          border-radius: 50%;
+          background: white;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .donut-total {
+          font-size: 28px;
+          font-weight: bold;
+          color: #1f2937;
+        }
+        
+        .donut-label {
+          font-size: 12px;
+          color: #6b7280;
+          text-transform: uppercase;
+        }
+        
+        .radar-grid-circle {
+          fill: none;
+          stroke: #e5e7eb;
+          stroke-width: 1;
+        }
+        
+        .radar-point {
+          fill: var(--accent);
+          stroke: white;
+          stroke-width: 2;
+        }
+        
+        .radar-shape {
+          fill: var(--accent);
+          fill-opacity: 0.2;
+          stroke: var(--accent);
+        }
+      `}</style>
     </div>
   );
+}
+
+function buildRadarPoints(values, size, radius, maxScale = 60) {
+  const labels = [
+    "satisfaction",
+    "frustration",
+    "trust",
+    "hope",
+    "doubt",
+    "worry",
+  ];
+  const center = size / 2;
+  const step = (Math.PI * 2) / labels.length;
+
+  const axes = labels.map((_, i) => {
+    const angle = -Math.PI / 2 + i * step;
+    return {
+      x: center + Math.cos(angle) * radius,
+      y: center + Math.sin(angle) * radius,
+    };
+  });
+
+  const labelRadius = radius + 20;
+  const labelPoints = labels.map((_, i) => {
+    const angle = -Math.PI / 2 + i * step;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    
+    let anchor = "middle";
+    if (cos > 0.2) anchor = "start";
+    if (cos < -0.2) anchor = "end";
+    
+    let baseline = "middle";
+    if (sin > 0.2) baseline = "hanging";
+    if (sin < -0.2) baseline = "baseline";
+    
+    return {
+      x: center + cos * labelRadius,
+      y: center + sin * labelRadius,
+      anchor,
+      baseline,
+    };
+  });
+
+  const dataPoints = labels.map((label, i) => {
+    const angle = -Math.PI / 2 + i * step;
+    const rawValue = values[label];
+    const value = Math.max(0, Math.min(maxScale, Number(rawValue) || 0));
+    const distance = (value / maxScale) * radius;
+    
+    return {
+      x: center + Math.cos(angle) * distance,
+      y: center + Math.sin(angle) * distance,
+      value: value,
+    };
+  });
+
+  const data = dataPoints
+    .map((pt) => `${pt.x.toFixed(2)},${pt.y.toFixed(2)}`)
+    .join(" ");
+
+  return { 
+    data, 
+    axes, 
+    labels, 
+    labelPoints,
+    dataPoints 
+  };
 }

@@ -1,5 +1,6 @@
 """
 Lexicon-based analysis for interview answers (sentiment + feelings).
+Enhanced to categorize interviews by dominant feelings.
 """
 
 import re
@@ -14,6 +15,7 @@ _STOPWORDS = {
     "you", "your", "we", "our", "us", "i", "me", "my", "but", "if", "not", "so",
     "than", "then", "there", "here", "about", "into", "over", "under", "more",
     "most", "less", "least", "can", "could", "should", "would",
+    "ai", "being", "interviewee", "interviewer", "interview",
 }
 
 _SENTIMENT_POSITIVE = {
@@ -32,23 +34,31 @@ _SENTIMENT_NEGATIVE = {
 }
 
 _FEELING_LEXICON = {
-    "enthusiastic": {
+    "satisfaction": {
         "benefit", "benefits", "improve", "improved", "productivity",
         "efficient", "efficiency", "opportunity", "opportunities",
         "optimistic", "positive", "growth", "helpful", "advantage",
-        "advantages", "promising",
+        "advantages", "promising", "success", "successful",
     },
-    "cautious": {
-        "risk", "risks", "concern", "concerns", "challenge", "challenges",
-        "uncertain", "uncertainty", "ethical", "ethics", "privacy",
-        "bias", "biases", "trade-off", "tradeoffs",
+    "frustration": {
+        "frustration", "frustrated", "blocker", "blocked", "slow",
+        "inefficient", "pain", "painful", "annoying", "difficult",
+        "difficulty", "problem", "problems",
     },
-    "skeptical": {
-        "skeptical", "doubt", "doubts", "unsure", "question", "questions",
+    "worry": {
+        "worry", "worried", "concern", "concerns", "risk", "risks",
+        "uncertain", "uncertainty", "fear", "afraid",
     },
-    "scared": {
-        "fear", "afraid", "scared", "worry", "worried", "threat", "threats",
-        "displacement", "replace", "replaced", "job", "jobs", "loss",
+    "doubt": {
+        "doubt", "doubts", "skeptical", "unsure", "question", "questions",
+    },
+    "hope": {
+        "hope", "hopeful", "potential", "promising", "opportunity",
+        "opportunities", "improve", "growth",
+    },
+    "trust": {
+        "trust", "reliable", "reliability", "confidence", "confident",
+        "credible", "transparent",
     },
 }
 
@@ -57,10 +67,16 @@ def _tokenize(text: str) -> List[str]:
     return re.findall(r"[a-zA-Z']+", text.lower())
 
 
-def analyze_summary(summary: str) -> Dict[str, object]:
-    tokens = [t for t in _tokenize(summary) if t not in _STOPWORDS]
+def _normalize_topic(text: str) -> str:
+    cleaned = text.replace("\u00A0", " ")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().lower()
+    return cleaned or "unknown"
+
+
+def _analyze_text(text: str, top_k: int) -> Dict[str, object]:
+    tokens = [t for t in _tokenize(text) if t not in _STOPWORDS]
     if not tokens:
-        return {"sentiment_score": 0.0, "sentiment_label": "neutral"}
+        return {"sentiment_score": 0.0, "sentiment_label": "neutral", "keywords": []}
 
     pos = sum(1 for t in tokens if t in _SENTIMENT_POSITIVE)
     neg = sum(1 for t in tokens if t in _SENTIMENT_NEGATIVE)
@@ -74,7 +90,121 @@ def analyze_summary(summary: str) -> Dict[str, object]:
     else:
         label = "neutral"
 
-    return {"sentiment_score": score, "sentiment_label": label}
+    counts = Counter(tokens)
+    keywords = [word for word, _ in counts.most_common(top_k)]
+
+    return {"sentiment_score": score, "sentiment_label": label, "keywords": keywords}
+
+
+def analyze_summary(summary: str) -> Dict[str, object]:
+    return _analyze_text(summary, top_k=8)
+
+
+def analyze_all_summaries(summaries: List[str], top_k: int = 10) -> Dict[str, object]:
+    if not summaries:
+        return {
+            "count": 0,
+            "avg_sentiment_score": 0.0,
+            "sentiment_label": "neutral",
+            "sentiment_distribution": {"positive": 0, "neutral": 0, "negative": 0},
+            "keywords": [],
+        }
+
+    analyses = [_analyze_text(s, top_k=top_k) for s in summaries if s.strip()]
+    if not analyses:
+        return {
+            "count": 0,
+            "avg_sentiment_score": 0.0,
+            "sentiment_label": "neutral",
+            "sentiment_distribution": {"positive": 0, "neutral": 0, "negative": 0},
+            "keywords": [],
+        }
+
+    avg_score = sum(a["sentiment_score"] for a in analyses) / len(analyses)
+    sentiment_counts = Counter(a["sentiment_label"] for a in analyses)
+    total = len(analyses)
+    sentiment_distribution = {
+        "positive": round((sentiment_counts.get("positive", 0) / total) * 100),
+        "neutral": round((sentiment_counts.get("neutral", 0) / total) * 100),
+        "negative": round((sentiment_counts.get("negative", 0) / total) * 100),
+    }
+    sentiment_label = max(sentiment_distribution, key=sentiment_distribution.get)
+
+    all_keywords: List[str] = []
+    for analysis in analyses:
+        all_keywords.extend(analysis["keywords"])
+    keyword_counts = Counter(all_keywords)
+    top_keywords = [word for word, _ in keyword_counts.most_common(top_k)]
+
+    return {
+        "count": len(analyses),
+        "avg_sentiment_score": avg_score,
+        "sentiment_label": sentiment_label,
+        "sentiment_distribution": sentiment_distribution,
+        "keywords": top_keywords,
+    }
+
+
+def categorize_interviews_by_feeling(interviews: List[Dict[str, object]]) -> Dict[str, List[Dict[str, object]]]:
+    """
+    Categorize interviews by their dominant feeling.
+    Returns a dict mapping each feeling to a list of interviews that express it most strongly.
+    """
+    categorized = {feeling: [] for feeling in _FEELING_LEXICON.keys()}
+    categorized["neutral"] = []
+    
+    for interview in interviews:
+        qa_pairs = interview.get("qa_pairs", []) or []
+        answers = [str(qa.get("answer", "")).strip() for qa in qa_pairs if qa.get("answer")]
+        filtered = _filter_answers(answers)
+        
+        if not filtered:
+            categorized["neutral"].append(interview)
+            continue
+        
+        tokens = _tokenize(" ".join(filtered))
+        feeling_scores = Counter()
+        
+        for label, words in _FEELING_LEXICON.items():
+            if not words:
+                continue
+            hits = sum(1 for t in tokens if t in words)
+            if hits:
+                feeling_scores[label] = hits
+        
+        if feeling_scores:
+            dominant_feeling = feeling_scores.most_common(1)[0][0]
+            categorized[dominant_feeling].append(interview)
+        else:
+            categorized["neutral"].append(interview)
+    
+    return categorized
+
+
+def get_feeling_summary(interviews: List[Dict[str, object]]) -> Dict[str, object]:
+    """
+    Get overall feeling distribution across all interviews with percentages.
+    """
+    categorized = categorize_interviews_by_feeling(interviews)
+    total = len(interviews)
+    
+    if total == 0:
+        return {}
+    
+    summary = {}
+    for feeling, interview_list in categorized.items():
+        count = len(interview_list)
+        percentage = round((count / total) * 100)
+        summary[feeling] = {
+            "count": count,
+            "percentage": percentage,
+            "interviews": interview_list
+        }
+    
+    # Sort by percentage descending
+    summary = dict(sorted(summary.items(), key=lambda x: x[1]["percentage"], reverse=True))
+    
+    return summary
 
 
 def analyze_interviews_by_topic(interviews: List[Dict[str, object]]) -> Dict[str, Dict[str, object]]:
@@ -84,14 +214,16 @@ def analyze_interviews_by_topic(interviews: List[Dict[str, object]]) -> Dict[str
     """
     results: Dict[str, Dict[str, object]] = {}
     for interview in interviews:
-        topic = str(interview.get("topic", "Unknown")).strip() or "Unknown"
+        raw_topic = str(interview.get("topic", "Unknown")).strip() or "Unknown"
+        topic_key = _normalize_topic(raw_topic)
         qa_pairs = interview.get("qa_pairs", []) or []
         answers = [str(qa.get("answer", "")).strip() for qa in qa_pairs if qa.get("answer")]
         filtered = _filter_answers(answers)
         tokens = _tokenize(" ".join(filtered))
 
-        if topic not in results:
-            results[topic] = {
+        if topic_key not in results:
+            results[topic_key] = {
+                "display": raw_topic.strip(),
                 "label_counts": Counter(),
                 "examples": [],
                 "interviews_used": 0,
@@ -100,34 +232,34 @@ def analyze_interviews_by_topic(interviews: List[Dict[str, object]]) -> Dict[str
         if not filtered:
             continue
 
-        results[topic]["interviews_used"] += 1
+        results[topic_key]["interviews_used"] += 1
 
         for label, words in _FEELING_LEXICON.items():
             if not words:
                 continue
             hits = sum(1 for t in tokens if t in words)
             if hits:
-                results[topic]["label_counts"][label] += hits
+                results[topic_key]["label_counts"][label] += hits
 
         example = _pick_example_phrase(answers)
         if example:
-            results[topic]["examples"].append(example)
+            results[topic_key]["examples"].append(example)
 
     formatted: Dict[str, Dict[str, object]] = {}
-    for topic, data in results.items():
+    for topic_key, data in results.items():
         counts = data["label_counts"]
-        top_three = counts.most_common(3)
-        total_hits = sum(count for _, count in top_three)
+        total_hits = sum(counts.values())
         feelings_percent = {}
-        for label, count in top_three:
-            pct = round((count / total_hits) * 100) if total_hits else 0
+        for label in _FEELING_LEXICON.keys():
+            pct = round((counts.get(label, 0) / total_hits) * 100) if total_hits else 0
             feelings_percent[label] = pct
 
-        formatted[topic] = {
+        display = data.get("display") or topic_key
+        formatted[display] = {
             "total": sum(counts.values()),
             "interviews_used": data["interviews_used"],
             "feelings_percent": feelings_percent,
-            "top_feeling": top_three[0][0] if top_three else "neutral",
+            "top_feeling": counts.most_common(1)[0][0] if counts else "neutral",
             "examples": data["examples"][:3],
         }
 
