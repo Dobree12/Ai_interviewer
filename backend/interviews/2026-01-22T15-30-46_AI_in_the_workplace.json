@@ -1,0 +1,40 @@
+{
+  "topic": "AI in the workplace",
+  "timestamp": "2026-01-22T15:30:46.527477",
+  "num_questions": 3,
+  "questions": [
+    "How do you see AI transforming the traditional office setup in the near future?",
+    "What are the ethical considerations for AI systems in the workplace, and how can organizations ensure responsible use of these technologies?",
+    "Can you discuss the potential benefits and drawbacks of using AI-powered tools for tasks such as decision-making and problem-solving in a professional setting?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you see AI transforming the traditional office setup in the near future?",
+      "answer": "it wont"
+    },
+    {
+      "question": "What are the ethical considerations for AI systems in the workplace, and how can organizations ensure responsible use of these technologies?",
+      "answer": "they cant"
+    },
+    {
+      "question": "Can you discuss the potential benefits and drawbacks of using AI-powered tools for tasks such as decision-making and problem-solving in a professional setting?",
+      "answer": "attention"
+    }
+  ],
+  "summary": "Summary:\nThe interviewee believes that AI will not transform the traditional office setup in the near future and that organizations cannot ensure responsible use of AI systems without addressing ethical considerations. They also mention that there are potential benefits and drawbacks to using AI-powered tools for decision-making and problem-solving in a professional setting, but do not provide further details.\n\nOverall sentiments:\n\n* The interviewee is pessimistic about the potential impact of AI on the traditional office setup.\n* They believe that organizations need to prioritize ethical considerations when implementing AI systems.\n* There are mixed feelings about the use of AI-powered tools for decision-making and problem-solving in a professional setting, with attention being a key factor.",
+  "summary_analysis": {
+    "sentiment_score": -0.5,
+    "sentiment_label": "negative",
+    "keywords": [
+      "traditional",
+      "office",
+      "setup",
+      "organizations",
+      "use",
+      "systems",
+      "ethical",
+      "considerations"
+    ]
+  },
+  "completed": true
+}

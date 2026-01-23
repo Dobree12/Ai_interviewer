@@ -217,6 +217,8 @@ export default function App() {
     return items;
   }, [qaPairs, question, status, summary, summaryAnalysis]);
 
+  const summarySections = useMemo(() => parseSummary(summary), [summary]);
+
   return (
     <div className="app">
       <header className="topbar">
@@ -410,7 +412,23 @@ export default function App() {
               <h2>Summary</h2>
               {summary ? (
                 <>
-                  <p className="summary-text">{summary}</p>
+                  <div className="summary-blocks">
+                    {summarySections.map((section, idx) => (
+                      <div key={`${section.title}-${idx}`} className="summary-block">
+                        {section.title && <h3>{section.title}</h3>}
+                        {section.lines.map((line, lineIdx) => (
+                          <p key={`${section.title}-${lineIdx}`}>{line}</p>
+                        ))}
+                        {section.bullets.length > 0 && (
+                          <ul className="summary-list">
+                            {section.bullets.map((item, itemIdx) => (
+                              <li key={`${section.title}-item-${itemIdx}`}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                   {summaryAnalysis && (
                     <div className="summary-meta">
                       <span>
@@ -509,9 +527,6 @@ export default function App() {
                   </div>
                   <div className="insight-meta">
                     <span>Interviews analyzed: {overallAnalysis.count ?? 0}</span>
-                    <span>
-                      Keywords: {overallAnalysis.keywords?.join(", ") || "N/A"}
-                    </span>
                   </div>
                 </div>
               ) : (
@@ -747,4 +762,62 @@ function buildRadarPoints(values, size, radius, maxScale = 60) {
     labelPoints,
     dataPoints 
   };
+}
+
+function parseSummary(raw) {
+  if (!raw) return [];
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const sections = [];
+  let current = { title: "", lines: [], bullets: [] };
+
+  const push = () => {
+    if (current.title || current.lines.length || current.bullets.length) {
+      sections.push(current);
+    }
+    current = { title: "", lines: [], bullets: [] };
+  };
+
+  const headerMatch = (line) => {
+    const match = line.match(
+      /^(\d+[\).\s-]*)?(summary|overall sentiments?|sentiment)\b[:\-]?\s*(.*)$/i
+    );
+    if (!match) return null;
+    return {
+      title:
+        match[2].toLowerCase().startsWith("summary")
+          ? "Summary"
+          : "Overall sentiments",
+      rest: match[3]?.trim() || "",
+    };
+  };
+
+  for (const line of lines) {
+    const header = headerMatch(line);
+    if (header) {
+      push();
+      current.title = header.title;
+      if (header.rest) current.lines.push(header.rest);
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(line)) {
+      current.bullets.push(line.replace(/^[-*]\s+/, ""));
+      continue;
+    }
+
+    const cleaned = line.replace(/^\d+[\).\s]+/, "").trim();
+    if (cleaned) current.lines.push(cleaned);
+  }
+
+  push();
+
+  if (!sections.length) {
+    return [{ title: "Summary", lines, bullets: [] }];
+  }
+
+  return sections;
 }

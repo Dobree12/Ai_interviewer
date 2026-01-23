@@ -1,0 +1,30 @@
+{
+  "topic": "AI in the workplace",
+  "timestamp": "2026-01-22T19:57:29.206947",
+  "num_questions": 3,
+  "questions": [
+    "How do you see AI transforming the nature of work in the next decade?",
+    "What are some potential challenges and ethical considerations that need to be addressed as AI becomes more prevalent in the workplace?",
+    "How can organizations effectively integrate AI into their workflows while still maintaining a human touch and preserving the personal element of work relationships?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you see AI transforming the nature of work in the next decade?",
+      "answer": "i think it would be hybrid work"
+    },
+    {
+      "question": "What are some potential challenges and ethical considerations that need to be addressed as AI becomes more prevalent in the workplace?",
+      "answer": "ethics should be a worry"
+    },
+    {
+      "question": "How can organizations effectively integrate AI into their workflows while still maintaining a human touch and preserving the personal element of work relationships?",
+      "answer": "allowing humans to be creative"
+    }
+  ],
+  "summary": "Insufficient interview answers to generate a summary.",
+  "summary_analysis": {
+    "sentiment_score": 0.0,
+    "sentiment_label": "neutral"
+  },
+  "completed": true
+}

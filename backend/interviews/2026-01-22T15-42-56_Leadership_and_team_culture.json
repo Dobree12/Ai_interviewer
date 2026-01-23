@@ -1,0 +1,40 @@
+{
+  "topic": "Leadership and team culture",
+  "timestamp": "2026-01-22T15:42:56.255920",
+  "num_questions": 3,
+  "questions": [
+    "How do you define leadership and team culture, and how do they intersect?",
+    "\"What are some specific strategies you've employed to foster a sense of belonging and inclusivity within your team, and how have these efforts impacted the team's overall culture?\"",
+    "In what ways do you prioritize fostering a positive team culture, and how do you measure its success?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you define leadership and team culture, and how do they intersect?",
+      "answer": "they dont"
+    },
+    {
+      "question": "\"What are some specific strategies you've employed to foster a sense of belonging and inclusivity within your team, and how have these efforts impacted the team's overall culture?\"",
+      "answer": "not really"
+    },
+    {
+      "question": "In what ways do you prioritize fostering a positive team culture, and how do you measure its success?",
+      "answer": "i don t"
+    }
+  ],
+  "summary": "Summary:\nThe interviewee has a unique perspective on leadership and team culture, as they do not believe that these concepts intersect. They have employed various strategies to foster a sense of belonging and inclusivity within their team, but these efforts have had limited impact on the team's overall culture. The interviewee does not prioritize fostering a positive team culture, and they do not measure its success.\n\nOverall sentiments:\n\n* Limited impact: The interviewee's efforts to foster a sense of belonging and inclusivity within their team have had limited impact on the team's overall culture.\n* Lack of prioritization: The interviewee does not prioritize fostering a positive team culture, suggesting that they do not see it as a critical aspect of their leadership.\n* Unclear measurement: The interviewee does not provide a clear way to measure the success of their efforts to foster a positive team culture.",
+  "summary_analysis": {
+    "sentiment_score": 1.0,
+    "sentiment_label": "positive",
+    "keywords": [
+      "team",
+      "culture",
+      "do",
+      "foster",
+      "efforts",
+      "limited",
+      "impact",
+      "overall"
+    ]
+  },
+  "completed": true
+}

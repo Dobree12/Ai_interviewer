@@ -37,10 +37,6 @@ ENV/
 .env
 .env.local
 
-# Interview storage
-interviews/
-*.json
-*.txt
 
 # OS
 .DS_Store

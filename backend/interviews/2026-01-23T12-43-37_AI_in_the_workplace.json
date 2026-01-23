@@ -1,0 +1,36 @@
+{
+  "topic": "AI in the workplace",
+  "timestamp": "2026-01-23T12:43:37.022361",
+  "num_questions": 3,
+  "questions": [
+    "How do you envision AI transforming the traditional workplace dynamic in the near future?",
+    "What are some potential challenges or concerns that organizations may face when implementing AI in the workplace, and how can they be addressed?",
+    "In what ways do you see AI improving employee productivity and job satisfaction in the workplace, and how can these benefits be maximized?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you envision AI transforming the traditional workplace dynamic in the near future?",
+      "answer": "d"
+    },
+    {
+      "question": "What are some potential challenges or concerns that organizations may face when implementing AI in the workplace, and how can they be addressed?",
+      "answer": "d"
+    },
+    {
+      "question": "In what ways do you see AI improving employee productivity and job satisfaction in the workplace, and how can these benefits be maximized?",
+      "answer": "d"
+    }
+  ],
+  "summary": "Insufficient interview answers to generate a summary.",
+  "summary_analysis": {
+    "sentiment_score": 0.0,
+    "sentiment_label": "neutral",
+    "keywords": [
+      "insufficient",
+      "answers",
+      "generate",
+      "summary"
+    ]
+  },
+  "completed": true
+}

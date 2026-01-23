@@ -1,6 +1,7 @@
 # AI Interviewer
 
-An interactive AI-powered interview system that conducts short interviews on user-selected topics. It uses a local Llama 2 model via Ollama to generate questions and summaries.
+An interactive AI-powered interview system that conducts short interviews on user-selected topics.
+It uses a local Llama 2 model via Ollama to generate questions and summaries.
 
 ## Features
 
@@ -11,6 +12,7 @@ An interactive AI-powered interview system that conducts short interviews on use
 - Persistent storage in JSON and text formats
 - Local Llama 2 via Ollama (no API keys)
 - Optional React UI + FastAPI backend
+- Insights view (overall sentiment + topic radar)
 
 ## Requirements
 
@@ -34,7 +36,7 @@ ollama pull llama2
 
 ## Usage
 
-Run the application:
+Terminal-based ui - fast and simple
 ```bash
 python main.py
 ```
@@ -55,17 +57,32 @@ npm run dev
 
 Open `http://localhost:5173` in your browser.
 
+
+On Windows you may need to use `py` instead of `python`.
+
+## API Endpoints
+
+- GET `/api/health`
+- GET `/api/topics`
+- POST `/api/interviews`
+- POST `/api/interviews/{interview_id}/answer`
+- GET `/api/interviews/{interview_id}`
+- GET `/api/analysis/all`
+- GET `/api/analysis/topics`
+
 ### Main Menu Options
 
 1. Start new interview
-   - Enter a topic for the interview
+   - Choose a topic for the interview
    - Choose the number of questions (3-5)
    - Answer each question as it appears
    - View the AI-generated summary
    - Interview is automatically saved
 
 2. View saved interviews
-3. Exit
+   - Choose your desired interview
+   
+3. Analize all summaries 
 
 ### During the Interview
 
@@ -78,14 +95,19 @@ Open `http://localhost:5173` in your browser.
 
 ```
 Interviewer/
-  main.py           # Main entry point with terminal UI
-  llm.py            # LLM provider integration (Ollama Llama 2)
-  interview.py      # Core interview logic
-  storage.py        # Interview storage and retrieval
-  requirements.txt  # Python dependencies
-  README.md         # This file
-  interviews/       # Directory where interviews are saved (created automatically)
-```
+  backend/
+    app.py
+    analysis.py
+    interview.py
+    llm.py
+    storage.py
+    interviews/
+  frontend/
+    package.json
+    vite.config.js
+    src/
+  requirements.txt
+  README.md
 
 ## Storage Format
 
@@ -116,8 +138,6 @@ The default is 5 questions, but you can change it in the interview setup (3-5 ra
 5. Interview saved to interviews/ directory
 ```
 
-## Troubleshooting
-
 ### Ollama Issues
 - Make sure Ollama is running (`ollama serve`)
 - Verify the model is available (`ollama pull llama2`)
@@ -126,14 +146,5 @@ The default is 5 questions, but you can change it in the interview setup (3-5 ra
 - Ensure all dependencies are installed: `pip install -r requirements.txt`
 - Check that you're using Python 3.8+
 
-### Question Generation Issues
-- Some models may occasionally generate fewer questions than requested
-- The system will pad with follow-up prompts if needed
 
-## License
 
-This project is provided as-is for educational and personal use.
-
-## Acknowledgments
-
-Inspired by the idea of structured AI interviews.

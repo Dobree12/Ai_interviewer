@@ -1,0 +1,50 @@
+{
+  "topic": "AI in the workplace",
+  "timestamp": "2026-01-22T15:39:13.595226",
+  "num_questions": 5,
+  "questions": [
+    "How do you see AI transforming the traditional workplace dynamic in the near future?",
+    "\"How do you envision AI integrating with human workers to create more efficient and effective teams in the workplace?\"",
+    "In what ways do you think AI will improve employee productivity and efficiency in the workplace?",
+    "How might AI impact the job market and employment opportunities in the future?",
+    "What role do you see human workers playing in collaboration with AI systems in the workplace, and how can they coexist effectively?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you see AI transforming the traditional workplace dynamic in the near future?",
+      "answer": "it wont"
+    },
+    {
+      "question": "\"How do you envision AI integrating with human workers to create more efficient and effective teams in the workplace?\"",
+      "answer": "i don t like ai"
+    },
+    {
+      "question": "In what ways do you think AI will improve employee productivity and efficiency in the workplace?",
+      "answer": "in no ways"
+    },
+    {
+      "question": "How might AI impact the job market and employment opportunities in the future?",
+      "answer": "very much but in a bad way"
+    },
+    {
+      "question": "What role do you see human workers playing in collaboration with AI systems in the workplace, and how can they coexist effectively?",
+      "answer": "not really"
+    }
+  ],
+  "summary": "Summary:\nThe interviewee has a pessimistic view of AI's impact on the traditional workplace dynamic in the near future. They do not see AI integrating with human workers to create more efficient and effective teams, and believe that AI will not improve employee productivity and efficiency in the workplace. The interviewee also expects AI to have a negative impact on the job market and employment opportunities, and does not see a clear role for human workers in collaboration with AI systems.\n\nOverall sentiments:\n\n* Pessimistic view of AI's impact on the workplace dynamic\n* Belief that AI will not integrate well with human workers\n* Expectation that AI will have a negative impact on the job market and employment opportunities\n* Lack of clarity around the role of human workers in collaboration with AI systems.",
+  "summary_analysis": {
+    "sentiment_score": 0.2,
+    "sentiment_label": "neutral",
+    "keywords": [
+      "impact",
+      "human",
+      "workers",
+      "workplace",
+      "pessimistic",
+      "view",
+      "ai's",
+      "dynamic"
+    ]
+  },
+  "completed": true
+}

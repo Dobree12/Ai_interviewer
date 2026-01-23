@@ -1,0 +1,45 @@
+================================================================================
+INTERVIEW TRANSCRIPT
+================================================================================
+
+Topic: AI in the workplace
+Date: 2026-01-22T19:57:29.206947
+
+--------------------------------------------------------------------------------
+
+Question 1:
+How do you see AI transforming the nature of work in the next decade?
+
+Answer 1:
+i think it would be hybrid work
+
+--------------------------------------------------------------------------------
+
+Question 2:
+What are some potential challenges and ethical considerations that need to be addressed as AI becomes more prevalent in the workplace?
+
+Answer 2:
+ethics should be a worry
+
+--------------------------------------------------------------------------------
+
+Question 3:
+How can organizations effectively integrate AI into their workflows while still maintaining a human touch and preserving the personal element of work relationships?
+
+Answer 3:
+allowing humans to be creative
+
+--------------------------------------------------------------------------------
+
+
+================================================================================
+SUMMARY
+================================================================================
+
+Insufficient interview answers to generate a summary.
+
+================================================================================
+SUMMARY ANALYSIS
+================================================================================
+
+Sentiment: neutral (0.00)

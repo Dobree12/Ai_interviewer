@@ -107,7 +107,6 @@ def analyze_all_summaries(summaries: List[str], top_k: int = 10) -> Dict[str, ob
             "avg_sentiment_score": 0.0,
             "sentiment_label": "neutral",
             "sentiment_distribution": {"positive": 0, "neutral": 0, "negative": 0},
-            "keywords": [],
         }
 
     analyses = [_analyze_text(s, top_k=top_k) for s in summaries if s.strip()]
@@ -117,7 +116,6 @@ def analyze_all_summaries(summaries: List[str], top_k: int = 10) -> Dict[str, ob
             "avg_sentiment_score": 0.0,
             "sentiment_label": "neutral",
             "sentiment_distribution": {"positive": 0, "neutral": 0, "negative": 0},
-            "keywords": [],
         }
 
     avg_score = sum(a["sentiment_score"] for a in analyses) / len(analyses)
@@ -130,18 +128,11 @@ def analyze_all_summaries(summaries: List[str], top_k: int = 10) -> Dict[str, ob
     }
     sentiment_label = max(sentiment_distribution, key=sentiment_distribution.get)
 
-    all_keywords: List[str] = []
-    for analysis in analyses:
-        all_keywords.extend(analysis["keywords"])
-    keyword_counts = Counter(all_keywords)
-    top_keywords = [word for word, _ in keyword_counts.most_common(top_k)]
-
     return {
         "count": len(analyses),
         "avg_sentiment_score": avg_score,
         "sentiment_label": sentiment_label,
         "sentiment_distribution": sentiment_distribution,
-        "keywords": top_keywords,
     }
 
 

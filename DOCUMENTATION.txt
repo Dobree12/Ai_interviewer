@@ -1,0 +1,100 @@
+AI Interviewer - Project Documentation
+=====================================
+
+Overview
+--------
+AI Interviewer is a local, AI-powered interview tool with:
+- FastAPI backend for interview flow and analysis
+- React UI for interactive interviews and insights
+- Local Llama 2 via Ollama (no API keys)
+
+Main Components
+---------------
+- backend/app.py: FastAPI API server
+- backend/llm.py: LLM integration (Ollama)
+- backend/interview.py: interview flow logic
+- backend/analysis.py: sentiment and topic analysis
+- backend/storage.py: JSON/TXT persistence
+- frontend/: React UI (Vite)
+
+Requirements
+------------
+- Python 3.8+
+- Node.js + npm
+- Ollama installed and running
+- Llama 2 model available (example: `ollama pull llama2`)
+
+Install
+-------
+Python dependencies:
+  pip install -r requirements.txt
+
+Frontend dependencies:
+  cd frontend
+  npm install
+
+Run (two terminals)
+-------------------
+Backend (from project root):
+  python -m uvicorn backend.app:app --reload
+  (Windows alt) py -m uvicorn backend.app:app --reload
+
+Frontend:
+  cd frontend
+  npm run dev
+
+Run (single command)
+--------------------
+From project root:
+  python backend/dev.py
+
+Note: this starts both backend and frontend (Vite).
+
+API Summary
+-----------
+GET  /api/health
+GET  /api/topics
+POST /api/interviews
+POST /api/interviews/{interview_id}/answer
+GET  /api/interviews/{interview_id}
+GET  /api/analysis/all
+GET  /api/analysis/topics
+
+Interview Flow (API)
+--------------------
+1) POST /api/interviews with { topic, num_questions }
+   -> returns interview_id + first question
+2) POST /api/interviews/{id}/answer with { answer }
+   -> returns next question OR summary when done
+
+Storage
+-------
+Interviews are saved to:
+  backend/interviews/
+
+Each interview is saved in JSON and TXT format with:
+- topic, timestamp, questions, qa_pairs, summary, summary_analysis
+
+Analysis
+--------
+Analyze all interviews:
+- /api/analysis/all
+  Returns overall sentiment distribution and counts.
+
+Topic radar:
+- /api/analysis/topics
+  Returns feeling percentages per topic.
+
+Configuration
+-------------
+- API base URL in UI:
+  frontend/src/App.jsx (API_BASE constant)
+- Topics list:
+  backend/app.py (TOPICS)
+
+Troubleshooting
+---------------
+- If `python` is not found on Windows, use `py` instead.
+- If Ollama errors, run `ollama serve` and ensure model is pulled.
+- If UI shows old topics, restart both backend and frontend.
+

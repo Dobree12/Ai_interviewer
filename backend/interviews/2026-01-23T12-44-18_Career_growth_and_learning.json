@@ -1,0 +1,36 @@
+{
+  "topic": "Career growth and learning",
+  "timestamp": "2026-01-23T12:44:18.620651",
+  "num_questions": 3,
+  "questions": [
+    "What strategies have you implemented in your career to ensure continuous learning and professional growth?",
+    "Can you describe a time when you had to adapt to a new skill or technology in order to advance in your field? How did you approach the challenge?",
+    "How do you prioritize self-directed learning and personal development, and how have these efforts impacted your career trajectory?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "What strategies have you implemented in your career to ensure continuous learning and professional growth?",
+      "answer": "sometimes i find constant growth overwhelming and it make me feel bad"
+    },
+    {
+      "question": "Can you describe a time when you had to adapt to a new skill or technology in order to advance in your field? How did you approach the challenge?",
+      "answer": "it s really challenging for me sometimes"
+    },
+    {
+      "question": "How do you prioritize self-directed learning and personal development, and how have these efforts impacted your career trajectory?",
+      "answer": "it impacted it but not in a good way"
+    }
+  ],
+  "summary": "Insufficient interview answers to generate a summary.",
+  "summary_analysis": {
+    "sentiment_score": 0.0,
+    "sentiment_label": "neutral",
+    "keywords": [
+      "insufficient",
+      "answers",
+      "generate",
+      "summary"
+    ]
+  },
+  "completed": true
+}

@@ -1,0 +1,70 @@
+================================================================================
+INTERVIEW TRANSCRIPT
+================================================================================
+
+Topic: AI in the workplace
+Date: 2026-01-22T15:39:13.595226
+
+--------------------------------------------------------------------------------
+
+Question 1:
+How do you see AI transforming the traditional workplace dynamic in the near future?
+
+Answer 1:
+it wont
+
+--------------------------------------------------------------------------------
+
+Question 2:
+"How do you envision AI integrating with human workers to create more efficient and effective teams in the workplace?"
+
+Answer 2:
+i don t like ai
+
+--------------------------------------------------------------------------------
+
+Question 3:
+In what ways do you think AI will improve employee productivity and efficiency in the workplace?
+
+Answer 3:
+in no ways
+
+--------------------------------------------------------------------------------
+
+Question 4:
+How might AI impact the job market and employment opportunities in the future?
+
+Answer 4:
+very much but in a bad way
+
+--------------------------------------------------------------------------------
+
+Question 5:
+What role do you see human workers playing in collaboration with AI systems in the workplace, and how can they coexist effectively?
+
+Answer 5:
+not really
+
+--------------------------------------------------------------------------------
+
+
+================================================================================
+SUMMARY
+================================================================================
+
+Summary:
+The interviewee has a pessimistic view of AI's impact on the traditional workplace dynamic in the near future. They do not see AI integrating with human workers to create more efficient and effective teams, and believe that AI will not improve employee productivity and efficiency in the workplace. The interviewee also expects AI to have a negative impact on the job market and employment opportunities, and does not see a clear role for human workers in collaboration with AI systems.
+
+Overall sentiments:
+
+* Pessimistic view of AI's impact on the workplace dynamic
+* Belief that AI will not integrate well with human workers
+* Expectation that AI will have a negative impact on the job market and employment opportunities
+* Lack of clarity around the role of human workers in collaboration with AI systems.
+
+================================================================================
+SUMMARY ANALYSIS
+================================================================================
+
+Sentiment: neutral (0.20)
+Keywords: impact, human, workers, workplace, pessimistic, view, ai's, dynamic

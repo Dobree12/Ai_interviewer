@@ -1,0 +1,45 @@
+================================================================================
+INTERVIEW TRANSCRIPT
+================================================================================
+
+Topic: AI in the workplace
+Date: 2026-01-22T11:23:11.676754
+
+--------------------------------------------------------------------------------
+
+Question 1:
+How do you see AI transforming the traditional office environment in the near future? ?
+
+Answer 1:
+i believe that traditional office environment will evolve into a hybrid environment
+
+--------------------------------------------------------------------------------
+
+Question 2:
+What are some potential challenges that organizations may face when implementing AI in the workplace, and how can they be addressed? ?
+
+Answer 2:
+using the right tool and managing tokens
+
+--------------------------------------------------------------------------------
+
+Question 3:
+As AI becomes more prevalent in the workplace, what skills do you think will become increasingly important for workers to have in order to remain relevant and competitive? ?
+
+Answer 3:
+integration with ai in daily work and general overview
+
+--------------------------------------------------------------------------------
+
+
+================================================================================
+SUMMARY
+================================================================================
+
+Summary:
+The interviewee believes that AI will transform the traditional office environment into a hybrid one in the near future. They mention potential challenges such as using the right tools and managing tokens when implementing AI in the workplace. The interviewee also highlights the importance of skills such as integration with AI in daily work and a general overview to remain relevant and competitive in the face of increasing AI prevalence.
+
+Overall sentiments:
+
+* Importance of using the right tools and managing tokens when implementing AI in the workplace (3)
+* Need for workers to develop skills that integrate with AI in daily work and provide a general overview to remain competitive (2)

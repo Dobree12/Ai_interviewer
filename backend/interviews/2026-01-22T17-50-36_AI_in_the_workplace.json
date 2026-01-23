@@ -1,0 +1,36 @@
+{
+  "topic": "AI in the workplace",
+  "timestamp": "2026-01-22T17:50:36.753839",
+  "num_questions": 3,
+  "questions": [
+    "How do you see AI transforming the traditional workplace dynamic in the near future?",
+    "What are some potential challenges that organizations may face when implementing AI in the workplace, and how can they be addressed?",
+    "In what ways do you envision AI augmenting human workers' capabilities in the workplace, rather than simply replacing them?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you see AI transforming the traditional workplace dynamic in the near future?",
+      "answer": "[No answer provided]"
+    },
+    {
+      "question": "What are some potential challenges that organizations may face when implementing AI in the workplace, and how can they be addressed?",
+      "answer": "[No answer provided]"
+    },
+    {
+      "question": "In what ways do you envision AI augmenting human workers' capabilities in the workplace, rather than simply replacing them?",
+      "answer": "[No answer provided]"
+    }
+  ],
+  "summary": "Insufficient interview answers to generate a summary.",
+  "completed": true,
+  "summary_analysis": {
+    "sentiment_score": 0.0,
+    "sentiment_label": "neutral",
+    "keywords": [
+      "insufficient",
+      "answers",
+      "generate",
+      "summary"
+    ]
+  }
+}

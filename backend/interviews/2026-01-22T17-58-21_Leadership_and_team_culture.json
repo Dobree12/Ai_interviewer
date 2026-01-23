@@ -1,0 +1,40 @@
+{
+  "topic": "Leadership and team culture",
+  "timestamp": "2026-01-22T17:58:21.072188",
+  "num_questions": 5,
+  "questions": [
+    "How do you foster a positive and inclusive team culture, and what strategies have been most effective in your experience?",
+    "Can you describe a time when you had to navigate a difficult situation with a team member, and how did you approach the situation to resolve it?",
+    "What leadership qualities do you believe are essential for creating a high-performing team, and how do you embody those qualities in your own leadership style?",
+    "How do you encourage collaboration and communication among team members, and what strategies have been most effective in promoting a cohesive and productive team dynamic?",
+    "Can you discuss the role of emotional intelligence in leadership, and how do you use emotional intelligence to make informed decisions that benefit the team and the organization as a whole?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "How do you foster a positive and inclusive team culture, and what strategies have been most effective in your experience?",
+      "answer": "yes"
+    },
+    {
+      "question": "Can you describe a time when you had to navigate a difficult situation with a team member, and how did you approach the situation to resolve it?",
+      "answer": "no"
+    },
+    {
+      "question": "What leadership qualities do you believe are essential for creating a high-performing team, and how do you embody those qualities in your own leadership style?",
+      "answer": "mixing the responses"
+    },
+    {
+      "question": "How do you encourage collaboration and communication among team members, and what strategies have been most effective in promoting a cohesive and productive team dynamic?",
+      "answer": "via positive attitude"
+    },
+    {
+      "question": "Can you discuss the role of emotional intelligence in leadership, and how do you use emotional intelligence to make informed decisions that benefit the team and the organization as a whole?",
+      "answer": "that s a good question i m glad that you asked"
+    }
+  ],
+  "summary": "Insufficient interview answers to generate a summary.",
+  "completed": true,
+  "summary_analysis": {
+    "sentiment_score": 0.0,
+    "sentiment_label": "neutral"
+  }
+}

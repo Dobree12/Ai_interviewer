@@ -1,0 +1,30 @@
+{
+  "topic": "Career growth and learning",
+  "timestamp": "2026-01-22T18:00:59.713060",
+  "num_questions": 3,
+  "questions": [
+    "What strategies have you implemented in your career to ensure continuous learning and growth?",
+    "Can you describe a time when you pursued additional education or training to enhance your skills and knowledge in your field?",
+    "How do you approach setting professional goals, and what methods do you use to measure your progress towards achieving them?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "What strategies have you implemented in your career to ensure continuous learning and growth?",
+      "answer": "continuous learning and self development combined with keeping up with the news and technologies that are required by the job market"
+    },
+    {
+      "question": "Can you describe a time when you pursued additional education or training to enhance your skills and knowledge in your field?",
+      "answer": "yes, an extra university course that helped me to understand better certain topics wich weren t cover by uni"
+    },
+    {
+      "question": "How do you approach setting professional goals, and what methods do you use to measure your progress towards achieving them?",
+      "answer": "i try to motivate myself by setting big goals but also be aware of the current situation, i think looking back from where i started, but i don t have a specific measure for progress"
+    }
+  ],
+  "summary": "Summary:\nThe interviewee emphasizes the importance of continuous learning and self-development in their career growth. They have implemented strategies such as keeping up with industry news and technologies to stay competitive in the job market. The interviewee has also pursued additional education or training to enhance their skills and knowledge in their field. However, they struggle with setting professional goals and measuring progress towards achieving them.\n\nOverall sentiments:\n\n* Importance of continuous learning and self-development in career growth\n* Keeping up with industry news and technologies to stay competitive in the job market\n* Pursuing additional education or training to enhance skills and knowledge in the field\n* Struggling with setting professional goals and measuring progress towards achieving them.",
+  "completed": true,
+  "summary_analysis": {
+    "sentiment_score": 1.0,
+    "sentiment_label": "positive"
+  }
+}
